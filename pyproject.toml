@@ -1,0 +1,13 @@
+[project]
+name = "biometricphoto"
+version = "0.1.0"
+description = "A simple biometric photo processing package"
+requires-python = ">=3.9"
+authors = [{ name = "Armagan Bice" }]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

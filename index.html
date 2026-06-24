@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biyometrik Fotograf Stüdyo (By Armagan Bice)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#E8ECEF;
+    --ink:#182230;
+    --card:#FFFFFF;
+    --line:#D3DAE0;
+    --muted:#5A6573;
+    --accent:#1F6FEB;
+    --accent-press:#1858C0;
+    --guide:#E5484D;     /* biyometrik şablon kılavuzu (kırmızı) */
+    --measure:#0E7C66;   /* ölçüm/onay yeşili */
+    --warn:#C2410C;
+    --eye:#1F6FEB;
+    --radius:14px;
+    --shadow:0 1px 0 rgba(24,34,48,.04), 0 8px 28px -16px rgba(24,34,48,.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(24,34,48,.05) 1px, transparent 0) 0 0/22px 22px,
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:18px 24px;
+    border-bottom:1px solid var(--line);
+    background:rgba(232,236,239,.7);
+    backdrop-filter:blur(6px);
+    position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand .mark{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:13px;
+    letter-spacing:.5px;color:var(--card);background:var(--ink);
+    padding:4px 8px;border-radius:6px;
+  }
+  .brand h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:19px;margin:0;letter-spacing:-.2px;
+  }
+  .spec-chip{
+    font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);background:var(--card);
+    padding:6px 11px;border-radius:999px;letter-spacing:.3px;
+  }
+  .spec-chip b{color:var(--ink);}
+  .steps{margin-left:auto;display:flex;gap:6px;align-items:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);}
+  .steps .dot{width:7px;height:7px;border-radius:50%;background:var(--line);}
+  .steps .dot.on{background:var(--accent);}
+
+  /* ---------- Layout ---------- */
+  main{
+    display:grid;
+    grid-template-columns:380px 1fr;
+    gap:24px;
+    padding:24px;
+    max-width:1180px;margin:0 auto;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    main{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .panel .head{
+    padding:14px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;
+  }
+  .panel .head .n{
+    font-family:'Space Mono',monospace;font-size:12px;font-weight:700;
+    color:var(--card);background:var(--ink);width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;border-radius:6px;
+  }
+  .panel .head h2{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;margin:0;letter-spacing:-.1px;
+  }
+  .panel .body{padding:18px;}
+
+  /* ---------- Dropzone ---------- */
+  .drop{
+    border:1.5px dashed var(--line);border-radius:12px;
+    background:#F7F9FB;
+    padding:30px 20px;text-align:center;cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .drop:hover{border-color:var(--accent);background:#F1F6FF;}
+  .drop.drag{border-color:var(--accent);background:#EAF2FF;}
+  .drop .ico{
+    width:42px;height:42px;margin:0 auto 12px;border-radius:10px;
+    background:var(--ink);display:flex;align-items:center;justify-content:center;
+  }
+  .drop .ico svg{width:22px;height:22px;stroke:var(--card);}
+  .drop p{margin:0;font-size:14px;}
+  .drop .sub{color:var(--muted);font-size:12px;margin-top:5px;}
+  .drop.has{padding:14px;border-style:solid;background:var(--card);}
+  .thumb{display:flex;gap:12px;align-items:center;text-align:left;}
+  .thumb img{width:60px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eee;}
+  .thumb .meta{font-size:13px;}
+  .thumb .meta b{display:block;font-weight:600;}
+  .thumb .meta span{color:var(--muted);font-size:12px;}
+
+  /* ---------- Options ---------- */
+  .opt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);}
+  .opt-row:first-child{border-top:none;}
+  .opt-row .lab{font-size:13.5px;font-weight:500;}
+  .opt-row .lab small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+  .switch{position:relative;width:42px;height:24px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider-sw{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.18s;cursor:pointer;}
+  .slider-sw:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.25);}
+  .switch input:checked + .slider-sw{background:var(--accent);}
+  .switch input:checked + .slider-sw:before{transform:translateX(18px);}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    border:none;border-radius:10px;padding:13px 16px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s, transform .05s, opacity .15s;width:100%;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-press);}
+  .btn-primary:disabled{background:#9DB6E4;cursor:not-allowed;}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{background:#F4F7FA;}
+  .btn-ink{background:var(--ink);color:#fff;}
+  .btn-ink:hover{background:#0E1722;}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+
+  /* ---------- Sliders ---------- */
+  .ctrl{margin-top:4px;}
+  .ctrl .l{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:6px;}
+  .ctrl .l span{color:var(--muted);}
+  .ctrl .l b{font-family:'Space Mono',monospace;font-size:12px;}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:4px;border-radius:4px;
+    background:var(--line);outline:none;margin:6px 0 14px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer;
+  }
+
+  /* ---------- Stage / preview ---------- */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 18px;}
+  .stage-row{display:flex;gap:26px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%;}
+  .facepanel{width:230px;flex:none;}
+  @media (max-width:520px){ .facepanel{width:100%;max-width:300px;} }
+  .facepanel-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;margin:2px 0 12px;color:var(--ink);}
+  .canvas-wrap{position:relative;display:inline-block;margin-left:30px;}
+  .ruler{
+    position:absolute;left:-30px;top:0;bottom:0;width:26px;
+    font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);
+  }
+  .ruler .tick{position:absolute;right:0;width:8px;height:1px;background:var(--line);}
+  .ruler .tick.major{width:13px;background:#9aa6b2;}
+  .ruler .tick span{position:absolute;right:16px;top:-6px;white-space:nowrap;}
+  #photoCanvas{
+    display:block;border-radius:4px;border:1px solid var(--line);
+    background:#fff;box-shadow:var(--shadow);
+    width:300px;height:360px;
+  }
+  #guideCanvas{position:absolute;top:0;left:0;width:300px;height:360px;pointer-events:none;}
+  .placeholder{
+    width:300px;height:360px;border-radius:6px;border:1.5px dashed var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    color:var(--muted);text-align:center;font-size:13px;padding:20px;background:#F7F9FB;
+  }
+  .placeholder svg{width:40px;height:40px;stroke:#B7C0CA;}
+
+  /* readouts */
+  .readouts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .ro{
+    font-family:'Space Mono',monospace;font-size:12px;
+    border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);
+    display:flex;flex-direction:column;gap:2px;min-width:96px;text-align:center;
+  }
+  .ro .k{color:var(--muted);font-size:10px;letter-spacing:.4px;text-transform:uppercase;}
+  .ro .v{font-size:15px;font-weight:700;}
+  .ro.ok{border-color:var(--measure);}
+  .ro.ok .v{color:var(--measure);}
+  .ro.bad{border-color:var(--warn);}
+  .ro.bad .v{color:var(--warn);}
+
+  /* status */
+  .status{
+    display:flex;align-items:center;gap:10px;justify-content:center;
+    font-size:13px;color:var(--muted);min-height:0;padding:0;margin:0;
+  }
+  .spinner{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .progress{width:200px;height:6px;border-radius:6px;background:var(--line);overflow:hidden;}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:var(--muted);font-family:'Space Mono',monospace;}
+  .legend i{display:inline-block;width:14px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle;}
+
+  .note{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:14px;border-top:1px solid var(--line);padding-top:14px;}
+  .hidden{display:none !important;}
+  .err{color:var(--warn);font-size:12.5px;line-height:1.5;background:#FFF4ED;border:1px solid #F3C9A8;border-radius:8px;padding:10px 12px;margin-top:12px;}
+  .download-area{margin-top:6px;}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;padding:8px 24px 30px;font-family:'Space Mono',monospace;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark">BIO</span>
+    <h1>Biyometrik Fotograf Stüdyo <span style="font-weight:400;color:var(--muted);font-size:14px;">(By Armagan Bice)</span></h1>
+  </div>
+  <span class="spec-chip"><b>50×60 mm</b> &nbsp;·&nbsp; 400 DPI &nbsp;·&nbsp; beyaz zemin</span>
+  <div class="steps">
+    <span class="dot" id="s1"></span><span>yükle</span>
+    <span class="dot" id="s2"></span><span>işle</span>
+    <span class="dot" id="s3"></span><span>indir</span>
+  </div>
+</header>
+
+<main>
+  <!-- SOL: kontroller -->
+  <div class="panel">
+    <div class="head"><span class="n">1</span><h2>Fotoğraf &amp; Ayarlar</h2></div>
+    <div class="body">
+
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" class="hidden" />
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        </div>
+        <p>Fotoğrafı buraya bırak veya <b>seç</b></p>
+        <div class="sub">Önden çekilmiş, net, düz bakan bir portre kullanın</div>
+      </div>
+
+      <div class="opt-row" style="margin-top:14px;">
+        <div class="lab">Yapay zekâ ile beyaz zemin<small>Arka planı otomatik temizler</small></div>
+        <label class="switch"><input type="checkbox" id="optBg" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="opt-row">
+        <div class="lab">Göz hizasını düzelt<small>Başı dik konuma getirir</small></div>
+        <label class="switch"><input type="checkbox" id="optLevel" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="opt-row">
+        <div class="lab">Yüzü otomatik hizala<small>Çene–tepe ölçüsünü standarda oturtur</small></div>
+        <label class="switch"><input type="checkbox" id="optFace" checked><span class="slider-sw"></span></label>
+      </div>
+
+      <div class="ctrl" id="sharpCtrl" style="margin-top:14px;">
+        <div class="l"><span>Kenar keskinliği</span><b id="sharpVal">Normal</b></div>
+        <input type="range" id="sharp" min="0" max="100" step="1" value="50">
+      </div>
+
+      <button class="btn btn-primary" id="processBtn" style="margin-top:16px" disabled>İşle</button>
+
+      <div id="errBox" class="err hidden"></div>
+
+      <div class="note">
+        Tüm işlem cihazınızda, tarayıcıda yapılır — fotoğraf hiçbir sunucuya yüklenmez.
+        İlk işlemde yapay zekâ modeli indirileceği için birkaç saniye sürebilir.
+      </div>
+    </div>
+  </div>
+
+  <!-- SAĞ: önizleme -->
+  <div class="panel">
+    <div class="head"><span class="n">2</span><h2>Önizleme &amp; İndir</h2></div>
+    <div class="body">
+      <div class="stage">
+
+        <div class="status" id="status"></div>
+
+        <div class="stage-row">
+          <div class="canvas-wrap" id="canvasWrap">
+            <div class="placeholder" id="placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19a5.5 5.5 0 0111 0"/></svg>
+              Önizleme burada görünecek
+            </div>
+            <div class="ruler hidden" id="ruler"></div>
+            <canvas id="photoCanvas" class="hidden" width="591" height="709"></canvas>
+            <canvas id="guideCanvas" class="hidden" width="591" height="709"></canvas>
+          </div>
+
+          <div id="fineTune" class="facepanel hidden">
+            <div class="facepanel-title">Yüz ayarları</div>
+            <div class="ctrl">
+              <div class="l"><span>Baş boyutu</span><b id="zoomVal">100%</b></div>
+              <input type="range" id="zoom" min="0.55" max="1.7" step="0.005" value="1">
+            </div>
+            <div class="ctrl">
+              <div class="l"><span>Dikey konum</span><b id="dyVal">0</b></div>
+              <input type="range" id="dy" min="-160" max="160" step="1" value="0">
+            </div>
+            <div class="ctrl">
+              <div class="l"><span>Yatay konum</span><b id="dxVal">0</b></div>
+              <input type="range" id="dx" min="-120" max="120" step="1" value="0">
+            </div>
+            <div class="ctrl">
+              <div class="l"><span>Döndürme</span><b id="rotVal">0°</b></div>
+              <input type="range" id="rot" min="-15" max="15" step="0.5" value="0">
+            </div>
+            <button class="btn btn-ghost" id="resetBtn" style="margin-top:2px">Otomatik konuma sıfırla</button>
+            <div class="opt-row hidden" id="guideToggle" style="border:none;padding:12px 0 0;">
+              <div class="lab" style="font-size:12.5px;">Kılavuz çizgilerini göster</div>
+              <label class="switch"><input type="checkbox" id="showGuides" checked><span class="slider-sw"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend hidden" id="legend">
+          <span><i style="border-color:var(--guide)"></i><span id="legendRef">Kırmızı: tepe & çene</span></span>
+          <span><i style="border-color:#1F6FEB"></i>Mavi kesikli: göz bölgesi (26–34mm)</span>
+        </div>
+
+        <div class="download-area hidden" id="downloadArea" style="width:100%;max-width:340px;">
+          <button class="btn btn-ink" id="dlSingle">Tek fotoğrafı indir (JPG)</button>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="dlPng">PNG indir</button>
+            <button class="btn btn-ghost" id="dlSheet">4'lü baskı (10×15)</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>tarayıcıda çalışır · veriler cihazınızda kalır · 787×945 px @ 400 dpi</footer>
+
+<script type="module">
+/* ============ Kütüphaneler ============ */
+let removeBackground = null;
+let FaceDetector = null, FilesetResolver = null;
+
+// CDN sürümleri ayrı tutulur; URL'ler çalışma anında birleştirilir.
+// Kaynak dosyada bitişik "paket@sürüm" deseni bilerek bırakılmaz: bazı
+// yükleme/proxy filtreleri bu deseni adres sanıp bozarak importu kırabiliyor.
+const IMGLY_VER = '1.5.8';
+const MP_VER    = '0.10.35';
+const MP_BASE   = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
+
+try {
+  const bg = await import('https://esm.sh/@imgly/background-removal@' + IMGLY_VER);
+  removeBackground = bg.removeBackground;
+} catch(e){ console.warn('imgly yüklenemedi', e); }
+
+try {
+  // Kök yol yerine açık ESM bundle: jsdelivr kökten CommonJS (.cjs) sunabildiği
+  // için named export'lar (FaceDetector/FilesetResolver) bulunamayabiliyor.
+  const mp = await import(MP_BASE + '/vision_bundle.mjs');
+  FaceDetector = mp.FaceDetector; FilesetResolver = mp.FilesetResolver;
+} catch(e){ console.warn('mediapipe yüklenemedi', e); }
+
+/* ============ Sabitler ============ */
+const DPI = 400;
+const MM = DPI / 25.4;                 // ~15.748 px/mm
+const OUT_W = Math.round(50 * MM);     // 787
+const OUT_H = Math.round(60 * MM);     // 945
+
+// Tepe boşluğu 10 mm, çene 50 mm (alttan 10 mm) → kafa = 40 mm
+const CROWN_MM = 10, CROWN_MIN = 8,  CROWN_MAX = 12;
+const CHIN_MM  = 50, CHIN_MIN  = 48, CHIN_MAX  = 52;
+const HEAD_FRAC = (CHIN_MM - CROWN_MM)/60;   // 40/60 ≈ 0.667
+const TARGET_HEAD_PX = HEAD_FRAC * OUT_H;
+// Göz bölgesi: üst kenardan 26–34 mm (kesikli referans)
+const EYE_MIN = 26, EYE_MAX = 34;
+
+/* ============ Durum ============ */
+let originalImg = null;       // yüklenen görsel (Image)
+let processedCanvas = null;   // beyaz zemin + (gerekirse) döndürülmüş tam çözünürlük
+let rawFg = null;             // imgly'nin saydam (alfa) çıktısı — keskinlik için saklanır
+let baseW = 0, baseH = 0;     // çalışma çözünürlüğü
+let lastRoll = 0;             // uygulanan göz-hizası dönüşü (rad)
+let anchor = null;            // {centerX, faceCenterY, headH, eyeY} (processedCanvas koordinatları)
+let faceDetector = null;
+let view = { zoom:1, dy:0, dx:0, rot:0 };
+let autoView = { zoom:1, dy:0, dx:0, rot:0 };
+
+/* ============ Kısayollar ============ */
+const $ = id => document.getElementById(id);
+const photo = $('photoCanvas'), guide = $('guideCanvas');
+photo.width = OUT_W; photo.height = OUT_H;
+guide.width = OUT_W; guide.height = OUT_H;
+const pctx = photo.getContext('2d'), gctx = guide.getContext('2d');
+
+/* ============ Dosya yükleme ============ */
+const drop = $('drop'), fileInput = $('file');
+drop.addEventListener('click', ()=>fileInput.click());
+drop.addEventListener('dragover', e=>{e.preventDefault();drop.classList.add('drag');});
+drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
+drop.addEventListener('drop', e=>{
+  e.preventDefault();drop.classList.remove('drag');
+  if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); });
+
+function loadFile(file){
+  if(!file.type.startsWith('image/')){ showErr('Lütfen bir görsel dosyası seçin.'); return; }
+  hideErr();
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = ()=>{
+    originalImg = img;
+    drop.classList.add('has');
+    drop.innerHTML = `<div class="thumb">
+        <img src="${url}" alt="">
+        <div class="meta"><b>${file.name.length>26?file.name.slice(0,24)+'…':file.name}</b>
+        <span>${img.naturalWidth}×${img.naturalHeight} px · değiştirmek için tıkla</span></div>
+      </div>`;
+    drop.appendChild(fileInput);
+    drop.onclick = ()=>fileInput.click();
+    $('processBtn').disabled = false;
+    $('s1').classList.add('on');
+  };
+  img.onerror = ()=>showErr('Görsel açılamadı, farklı bir dosya deneyin.');
+  img.src = url;
+}
+
+/* ============ Yardımcılar ============ */
+function downscale(img, maxDim){
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const s = Math.min(1, maxDim/Math.max(w,h));
+  w = Math.round(w*s); h = Math.round(h*s);
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  return c;
+}
+function rotateCanvas(src, a){
+  const w=src.width, h=src.height;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,w,h);
+  x.translate(w/2,h/2); x.rotate(a); x.drawImage(src,-w/2,-h/2); 
+  return c;
+}
+function compositeWhite(srcCanvas){
+  const c=document.createElement('canvas'); c.width=srcCanvas.width; c.height=srcCanvas.height;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  x.drawImage(srcCanvas,0,0);
+  return c;
+}
+
+/* Alfa maskesini sertleştirip kenar gri halesini temizler, beyaza oturtur.
+   t: 0 (yumuşak) .. 1 (çok keskin) */
+function smoothstep(lo,hi,x){ const t=Math.min(1,Math.max(0,(x-lo)/(hi-lo))); return t*t*(3-2*t); }
+function erodeAlpha(A,W,H){
+  const B=new Float32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let m=A[y*W+x];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const nx=x+dx, ny=y+dy;
+      if(nx>=0&&nx<W&&ny>=0&&ny<H){ const v=A[ny*W+nx]; if(v<m)m=v; }
+    }
+    B[y*W+x]=m;
+  }
+  return B;
+}
+function refineMatte(fgImg, W, H, t){
+  const tmp=document.createElement('canvas'); tmp.width=W; tmp.height=H;
+  const tx=tmp.getContext('2d'); tx.drawImage(fgImg,0,0,W,H);
+  const id=tx.getImageData(0,0,W,H), d=id.data, N=W*H;
+  let A=new Float32Array(N);
+  for(let i=0;i<N;i++) A[i]=d[i*4+3]/255;
+  // kenarı içeri çek (gri fringe'i at)
+  const er = Math.round(t*2);                 // 0,1,2 px
+  for(let k=0;k<er;k++) A=erodeAlpha(A,W,H);
+  // geçiş bandını daralt (sertleştir)
+  const hw = 0.22 + (0.04-0.22)*t;            // t=0→0.22, t=1→0.04
+  const lo=0.5-hw, hi=0.5+hw;
+  const out=document.createElement('canvas'); out.width=W; out.height=H;
+  const ox=out.getContext('2d'); const oid=ox.createImageData(W,H), od=oid.data;
+  for(let i=0;i<N;i++){
+    const a=smoothstep(lo,hi,A[i]); const j=i*4, inv=255*(1-a);
+    od[j]  = d[j]  *a + inv;
+    od[j+1]= d[j+1]*a + inv;
+    od[j+2]= d[j+2]*a + inv;
+    od[j+3]= 255;
+  }
+  ox.putImageData(oid,0,0);
+  return out;
+}
+function sharpnessT(){ const el=$('sharp'); return el ? (+el.value)/100 : 0.5; }
+async function ensureDetector(){
+  if(faceDetector || !FaceDetector || !FilesetResolver) return faceDetector;
+  const vision = await FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
+  faceDetector = await FaceDetector.createFromOptions(vision, {
+    baseOptions:{ modelAssetPath:
+      'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' },
+    runningMode:'IMAGE', minDetectionConfidence:0.4
+  });
+  return faceDetector;
+}
+function detect(canvasEl){
+  try{
+    const res = faceDetector.detect(canvasEl);
+    if(res && res.detections && res.detections.length){
+      // en büyük yüzü seç
+      return res.detections.sort((a,b)=>
+        b.boundingBox.width*b.boundingBox.height - a.boundingBox.width*a.boundingBox.height)[0];
+    }
+  }catch(e){ console.warn('detect hatası', e); }
+  return null;
+}
+function anchorsFromDetection(det){
+  const b = det.boundingBox; // originX, originY, width, height
+  const kps = det.keypoints || [];
+  const crownY = b.originY - b.height*0.48;
+  const chinY  = b.originY + b.height*1.06;
+  const headH  = chinY - crownY;            // ~1.54 * box
+  let cx = b.originX + b.width/2;
+  let eyeY = b.originY + b.height*0.38;
+  let eyeLx = b.originX + b.width*0.32, eyeRx = b.originX + b.width*0.68;
+  if(kps.length>=2){
+    // mediapipe keypoint'leri 0..1 normalize
+    const W=processedCanvas.width, H=processedCanvas.height;
+    const e0=kps[0], e1=kps[1];
+    eyeLx = e0.x*W; eyeRx = e1.x*W;
+    cx   = (e0.x+e1.x)/2 * W;
+    eyeY = (e0.y+e1.y)/2 * H;
+  }
+  return { centerX:cx, faceCenterY:(crownY+chinY)/2, headH, eyeY, crownY, chinY, eyeLx, eyeRx };
+}
+
+/* ============ Ana işlem ============ */
+$('processBtn').addEventListener('click', runPipeline);
+
+async function runPipeline(){
+  if(!originalImg) return;
+  hideErr();
+  const btn = $('processBtn'); btn.disabled = true; btn.textContent='İşleniyor…';
+  setStatus('hazırlanıyor…', true);
+
+  try{
+    // 0) çalışma çözünürlüğüne küçült
+    let base = downscale(originalImg, 1600);
+
+    // 1) yapay zekâ ile arka plan kaldır
+    baseW = base.width; baseH = base.height; lastRoll = 0;
+    if($('optBg').checked){
+      if(!removeBackground) throw new Error('AI arka plan modülü yüklenemedi (internet bağlantısını kontrol edin).');
+      setStatus('arka plan yapay zekâ ile temizleniyor…', true, true);
+      const blob = await new Promise(r=>base.toBlob(r,'image/png'));
+      const out = await removeBackground(blob, {
+        output:{ format:'image/png' },
+        progress:(key,cur,tot)=>{ if(tot) setProgress(cur/tot); }
+      });
+      rawFg = await blobToImage(out);
+      setStatus('kenarlar temizleniyor…', true);
+      processedCanvas = refineMatte(rawFg, baseW, baseH, sharpnessT());
+    } else {
+      rawFg = null;
+      processedCanvas = compositeWhite(base);
+    }
+
+    // 2) yüz tespiti
+    let det = null;
+    if($('optFace').checked || $('optLevel').checked){
+      setStatus('yüz algılanıyor…', true);
+      await ensureDetector();
+      if(faceDetector) det = detect(processedCanvas);
+    }
+
+    // 3) göz hizası düzeltme
+    if(det && $('optLevel').checked && det.keypoints && det.keypoints.length>=2){
+      const W=processedCanvas.width, H=processedCanvas.height;
+      const e0=det.keypoints[0], e1=det.keypoints[1];
+      const roll = Math.atan2((e1.y-e0.y)*H, (e1.x-e0.x)*W);
+      if(Math.abs(roll) > 0.012 && Math.abs(roll) < 0.6){
+        lastRoll = -roll;
+        processedCanvas = rotateCanvas(processedCanvas, lastRoll);
+        det = detect(processedCanvas) || det; // dik konumda yeniden algıla
+      }
+    }
+
+    // 4) hizalama dayanakları
+    if(det && $('optFace').checked){
+      anchor = anchorsFromDetection(det);
+    } else {
+      // yüz yoksa / oto-hizalama kapalıysa: görsel merkezine göre tahmin
+      const W=processedCanvas.width, H=processedCanvas.height;
+      anchor = { centerX:W/2, faceCenterY:H*0.42, headH:H*0.55, eyeY:H*0.40,
+                 crownY:H*0.15, chinY:H*0.70, eyeLx:W*0.42, eyeRx:W*0.58 };
+      if(($('optFace').checked || $('optLevel').checked) && !det){
+        if(!FaceDetector)
+          showErr('Yüz tanıma modülü yüklenemedi (internet/CDN erişimi gerekiyor). Görsel ortalandı; ince ayar kaydırıcılarıyla elle hizalayabilirsiniz.');
+        else
+          showErr('Yüz otomatik algılanamadı. İnce ayar kaydırıcılarıyla elle hizalayabilirsiniz.');
+      }
+    }
+
+    // 5) otomatik ölçek: kafayı 40mm'ye (tepe 10mm + çene 50mm) getir
+    const baseScale = TARGET_HEAD_PX / anchor.headH;          // 40mm referansı
+    const sMin = ((CHIN_MIN-CROWN_MAX)*MM) / anchor.headH;    // en küçük kabul kafa
+    const sMax = ((CHIN_MAX-CROWN_MIN)*MM) / anchor.headH;    // en büyük kabul kafa
+    let sInit = Math.max(sMin, Math.min(sMax, baseScale));
+    view = { zoom: sInit/baseScale, dy:0, dx:0, rot:0 };      // tepe = CROWN_MM (dy=0)
+    autoView = { ...view };
+    syncSliders();
+    showResultUI();
+    render();
+    setStatus('hazır — gerekirse ince ayar yapın', false);
+    $('s2').classList.add('on'); $('s3').classList.add('on');
+  }catch(err){
+    console.error(err);
+    showErr(err.message || 'İşlem sırasında bir hata oluştu.');
+    setStatus('', false);
+  }finally{
+    btn.disabled=false; btn.textContent='Yeniden işle';
+  }
+}
+
+function blobToImage(blob){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(blob); const i=new Image();
+    i.onload=()=>res(i); i.onerror=rej; i.src=u;
+  });
+}
+
+/* ============ Çizim ============ */
+function render(){
+  if(!processedCanvas || !anchor) return;
+  const baseScale = TARGET_HEAD_PX / anchor.headH;
+  const s = baseScale * view.zoom;
+
+  const centerTargetX = OUT_W/2 + view.dx;       // gözler yatayda merkez
+  const crownTargetY  = CROWN_MM*MM + view.dy;   // başın üstü üst kenardan ~5mm
+
+  // kaynak dikdörtgeni: başın üstünü hedef konuma oturt
+  const srcLeft = anchor.centerX + (0 - centerTargetX)/s;
+  const srcTop  = anchor.crownY  + (0 - crownTargetY)/s;
+  const srcW = OUT_W/s, srcH = OUT_H/s;
+
+  // dönme ekseni: yüz merkezi
+  const headPx = anchor.headH * s;
+  const pivotX = centerTargetX;
+  const pivotY = crownTargetY + headPx/2;
+  const rot = (view.rot||0) * Math.PI/180;
+
+  pctx.setTransform(1,0,0,1,0,0);
+  pctx.fillStyle='#fff'; pctx.fillRect(0,0,OUT_W,OUT_H);
+  pctx.imageSmoothingQuality='high';
+  pctx.save();
+  if(rot){ pctx.translate(pivotX,pivotY); pctx.rotate(rot); pctx.translate(-pivotX,-pivotY); }
+  pctx.drawImage(processedCanvas, srcLeft, srcTop, srcW, srcH, 0, 0, OUT_W, OUT_H);
+  pctx.restore();
+
+  drawGuides();
+}
+
+function drawGuides(){
+  gctx.clearRect(0,0,OUT_W,OUT_H);
+  if(!$('showGuides').checked) return;
+
+  // ---- SABİT referans çizgileri ----
+  const crownY    = CROWN_MM*MM;                       // tepe çizgisi
+  const crownMinY = CROWN_MIN*MM, crownMaxY = CROWN_MAX*MM;
+  const chinNom   = CHIN_MM*MM;                         // çene çizgisi
+  const chinMinY  = CHIN_MIN*MM, chinMaxY = CHIN_MAX*MM;
+  const eyeMinY   = EYE_MIN*MM, eyeMaxY = EYE_MAX*MM;   // göz bölgesi 26–34mm
+  const cx = OUT_W/2;
+
+  // kabul bantları
+  gctx.fillStyle='rgba(229,72,77,.13)';
+  gctx.fillRect(0, crownMinY, OUT_W, crownMaxY-crownMinY);   // tepe bandı
+  gctx.fillStyle='rgba(229,72,77,.13)';
+  gctx.fillRect(0, chinMinY, OUT_W, chinMaxY-chinMinY);      // çene bandı
+  // göz bölgesi (kesikli) — hafif dolgu + iki kesikli çizgi
+  gctx.fillStyle='rgba(31,111,235,.08)';
+  gctx.fillRect(0, eyeMinY, OUT_W, eyeMaxY-eyeMinY);
+
+  // sabit çizgiler
+  solidLine(gctx, 0, crownY,   OUT_W, crownY,   '#E5484D');  // tepe
+  solidLine(gctx, 0, chinNom,  OUT_W, chinNom,  '#E5484D');  // çene
+  dashedLine(gctx, 0, eyeMinY, OUT_W, eyeMinY, 'rgba(31,111,235,.7)');  // göz üst (26mm)
+  dashedLine(gctx, 0, eyeMaxY, OUT_W, eyeMaxY, 'rgba(31,111,235,.7)');  // göz alt (34mm)
+  dashedLine(gctx, cx, 0, cx, OUT_H, 'rgba(229,72,77,.45)'); // merkez
+
+  // etiketler
+  gctx.font='700 34px "Space Mono", monospace';
+  gctx.fillStyle='#E5484D';
+  gctx.fillText('tepe · '+CROWN_MM+'mm', 12, crownY-12);
+  gctx.fillText('çene · '+CHIN_MM+'mm', 12, chinNom-12);
+  gctx.fillStyle='rgba(31,111,235,.9)';
+  gctx.font='700 28px "Space Mono", monospace';
+  gctx.fillText('göz '+EYE_MIN+'–'+EYE_MAX+'mm', 12, eyeMinY-11);
+  gctx.fillStyle='rgba(229,72,77,.6)';
+  gctx.font='700 26px "Space Mono", monospace';
+  gctx.textAlign='right';
+  gctx.fillText('kafa '+(CHIN_MM-CROWN_MM)+'mm', OUT_W-12, chinMaxY-11);
+  gctx.textAlign='left';
+}
+function dashedLine(ctx,x1,y1,x2,y2,color){
+  ctx.save();ctx.setLineDash([12,8]);ctx.lineWidth=4;ctx.strokeStyle=color;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function solidLine(ctx,x1,y1,x2,y2,color){
+  ctx.save();ctx.lineWidth=5;ctx.strokeStyle=color;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+
+/* ============ Kaydırıcılar ============ */
+function syncSliders(){
+  $('zoom').value=view.zoom; $('dy').value=view.dy; $('dx').value=view.dx; $('rot').value=view.rot;
+  $('zoomVal').textContent=Math.round(view.zoom*100)+'%';
+  $('dyVal').textContent=view.dy; $('dxVal').textContent=view.dx;
+  $('rotVal').textContent=(+view.rot).toFixed(1).replace(/\.0$/,'')+'°';
+}
+$('zoom').addEventListener('input',e=>{view.zoom=+e.target.value;$('zoomVal').textContent=Math.round(view.zoom*100)+'%';render();});
+$('dy').addEventListener('input',e=>{view.dy=+e.target.value;$('dyVal').textContent=view.dy;render();});
+$('dx').addEventListener('input',e=>{view.dx=+e.target.value;$('dxVal').textContent=view.dx;render();});
+$('rot').addEventListener('input',e=>{view.rot=+e.target.value;$('rotVal').textContent=(+view.rot).toFixed(1).replace(/\.0$/,'')+'°';render();});
+$('resetBtn').addEventListener('click',()=>{view={...autoView};syncSliders();render();});
+
+$('showGuides').addEventListener('change',render);
+
+const SHARP_LABELS = ['Yumuşak','Normal','Keskin','Çok keskin'];
+function sharpLabel(){ const t=sharpnessT(); return SHARP_LABELS[Math.min(3,Math.floor(t*4))]; }
+function applySharpness(){
+  $('sharpVal').textContent = sharpLabel();
+  if(!rawFg || !processedCanvas) return;        // sadece AI arka plan açıkken
+  let pc = refineMatte(rawFg, baseW, baseH, sharpnessT());
+  if(lastRoll) pc = rotateCanvas(pc, lastRoll);
+  processedCanvas = pc;
+  render();
+}
+let sharpTimer=null;
+$('sharp').addEventListener('input',()=>{
+  $('sharpVal').textContent = sharpLabel();
+  clearTimeout(sharpTimer);
+  sharpTimer = setTimeout(applySharpness, 120);   // sürüklerken yumuşak
+});
+function updateSharpVisibility(){
+  $('sharpCtrl').style.display = $('optBg').checked ? '' : 'none';
+}
+$('optBg').addEventListener('change', updateSharpVisibility);
+updateSharpVisibility();
+
+/* ============ İndirme ============ */
+$('dlSingle').addEventListener('click',()=>downloadCanvas(photo,'image/jpeg',0.95,'biyometrik-50x60.jpg'));
+$('dlPng').addEventListener('click',()=>downloadCanvas(photo,'image/png',1,'biyometrik-50x60.png'));
+$('dlSheet').addEventListener('click',downloadSheet);
+
+function downloadCanvas(c,type,q,name){
+  c.toBlob(b=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },type,q);
+}
+function downloadSheet(){
+  // 4×6 inch = 1600×2400 px @400dpi, 2×2 yerleşim
+  const W=1600,H=2400, c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'); x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const gapX=(W-2*OUT_W)/3, gapY=(H-2*OUT_H)/3;
+  for(let r=0;r<2;r++)for(let col=0;col<2;col++){
+    const px=gapX+(col)*(OUT_W+gapX), py=gapY+(r)*(OUT_H+gapY);
+    x.drawImage(photo, px, py);
+    x.strokeStyle='#cfd6dd';x.lineWidth=1;x.strokeRect(px-.5,py-.5,OUT_W+1,OUT_H+1);
+  }
+  downloadCanvas(c,'image/jpeg',0.95,'biyometrik-4lu-baski-10x15.jpg');
+}
+
+/* ============ UI yardımcıları ============ */
+function showResultUI(){
+  $('placeholder').classList.add('hidden');
+  photo.classList.remove('hidden'); guide.classList.remove('hidden');
+  $('legend').classList.remove('hidden');
+  $('legendRef').textContent = 'Kırmızı: tepe '+CROWN_MM+'mm & çene '+CHIN_MM+'mm';
+  $('guideToggle').classList.remove('hidden');
+  $('downloadArea').classList.remove('hidden');
+  $('fineTune').classList.remove('hidden');
+  buildRuler();
+}
+function buildRuler(){
+  const r=$('ruler'); r.classList.remove('hidden'); r.innerHTML='';
+  const DISP_H = 360;                 // photoCanvas'ın sabit CSS yüksekliği
+  const scale = DISP_H/OUT_H;
+  for(let mm=0;mm<=60;mm+=2){
+    const y=mm*MM*scale;
+    const t=document.createElement('div'); t.className='tick'+(mm%10===0?' major':'');
+    t.style.top=y+'px';
+    if(mm%10===0){const s=document.createElement('span');s.textContent=mm;t.appendChild(s);}
+    r.appendChild(t);
+  }
+}
+window.addEventListener('resize',()=>{ if(!photo.classList.contains('hidden')) buildRuler(); });
+
+function setStatus(msg,spin,prog){
+  const s=$('status');
+  if(!msg){ s.innerHTML=''; return; }
+  let html='';
+  if(spin) html+='<span class="spinner"></span>';
+  html+=`<span>${msg}</span>`;
+  if(prog) html+='<span class="progress"><i id="progBar"></i></span>';
+  s.innerHTML=html;
+}
+function setProgress(p){ const b=$('progBar'); if(b) b.style.width=Math.round(p*100)+'%'; }
+function showErr(m){ const e=$('errBox'); e.textContent=m; e.classList.remove('hidden'); }
+function hideErr(){ $('errBox').classList.add('hidden'); }
+</script>
+</body>
+</html>
